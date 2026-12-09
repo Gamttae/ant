@@ -45,8 +45,8 @@ var (
 
 type wideJoinDB struct {
 	ant.Context
-	Users ant.Table[User]
-	Items ant.Table[wideJoinItem]
+	Users       ant.Table[User]
+	TenantItems ant.Table[tenantItem]
 }
 
 func seedWideJoin(t *testing.T, target testdb.Target, app *AppDB) (alice, bob *User) {
@@ -93,11 +93,21 @@ func seedWideJoin(t *testing.T, target testdb.Target, app *AppDB) (alice, bob *U
 	return alice, bob
 }
 
+func openWideJoinDB(t *testing.T, target testdb.Target) *wideJoinDB {
+	t.Helper()
+
+	db, err := ant.Open[wideJoinDB](t.Context(), target.Dialect, target.DSN)
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = db.Close() })
+
+	return db
+}
+
 func TestConformanceWideJoinFilters(t *testing.T) {
 	testdb.ForEach(t, func(t *testing.T, target testdb.Target) {
 		ctx := t.Context()
 		app := openApp(t, target)
-		alice, _ := seedWideJoin(t, target, app)
+		seedWideJoin(t, target, app)
 
 		t.Run("right join drops a soft-deleted joined row", func(t *testing.T) {
 			n, err := app.Users.RightJoinOn[wideJoinItem](
@@ -123,16 +133,15 @@ func TestConformanceWideJoinFilters(t *testing.T) {
 			require.EqualValues(t, 2, n)
 		})
 
-		t.Run("right join keeps joined rows whose root is filtered out", func(t *testing.T) {
-			db, err := ant.Open[wideJoinDB](ctx, target.Dialect, target.DSN)
-			require.NoError(t, err)
-			defer db.Close()
+		t.Run("right join filters a root that has a filter", func(t *testing.T) {
+			db := openWideJoinDB(t, target)
 
-			// Items is the root and has a soft-deleted row for alice; the join
-			// keeps every user, so bob's row, whose item side is NULL, must
-			// survive the root's filter.
-			n, err := db.Items.RightJoinOn[User](
-				ant.EqCol(&wideJoinItems.UserID, &Users.ID),
+			// TenantItems is the root and filters on tenant 1. The join keeps
+			// every user, so bob, whose item side is NULL, must survive the
+			// root's filter, and alice's tenant 2 item must not. Filtering in
+			// WHERE drops bob's row (NULL tenant) and leaves 1.
+			n, err := db.TenantItems.RightJoinOn[User](
+				ant.EqCol(&tenantItems.UserID, &Users.ID),
 			).Count(ctx)
 			require.NoError(t, err)
 			require.EqualValues(t, 2, n)
@@ -150,6 +159,14 @@ func TestConformanceWideJoinFilters(t *testing.T) {
 			require.EqualValues(t, 2, n) // alice with the kept item, bob with none
 		})
 
-		_ = alice
+		t.Run("full join filters a root that has a filter", func(t *testing.T) {
+			db := openWideJoinDB(t, target)
+
+			n, err := db.TenantItems.FullJoinOn[User](
+				ant.EqCol(&tenantItems.UserID, &Users.ID),
+			).Count(ctx)
+			require.NoError(t, err)
+			require.EqualValues(t, 2, n) // alice with tenant 1's item, bob with none
+		})
 	})
 }

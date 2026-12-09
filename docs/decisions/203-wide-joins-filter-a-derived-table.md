@@ -1,5 +1,5 @@
 ---
-id: 192
+id: 203
 title: "Wide joins filter a derived table"
 area: queries
 status: active
@@ -11,7 +11,7 @@ code: [builder.go]
 tests: [tests/wide_join_filters_test.go]
 ---
 
-# 192. Wide joins filter a derived table
+# 203. Wide joins filter a derived table
 
 **In short:** On a RIGHT or FULL join a model's filters wrap its table in a derived table instead of the ON clause, a wide join wraps a filtered root the same way, and INNER and LEFT joins keep filters in ON.
 

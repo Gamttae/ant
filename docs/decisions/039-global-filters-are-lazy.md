@@ -6,7 +6,7 @@ status: amended
 tags: [global-filter, qb.Lazy, tenant, Find, identity-map, join-on]
 issues: []
 related: []
-changed_by: [192]
+changed_by: [203]
 code: [qb/qb.go, dialect/render.go, table.go]
 tests: [tests/features/lifecycle/filters_test.go]
 ---
@@ -15,7 +15,7 @@ tests: [tests/features/lifecycle/filters_test.go]
 
 **In short:** Global filters are lazy qb.Lazy nodes resolved with the terminal call's context, reach joins, Include, Has and subqueries, and Table.Find skips the identity map for filtered models.
 
-> **Amended.** Decision 192 moves a RIGHT or FULL join's filters, and a filtered root's under a wide join, out of ON into a derived table; ON placement still holds for INNER and LEFT joins.
+> **Amended.** Decision 203 moves a RIGHT or FULL join's filters, and a filtered root's under a wide join, out of ON into a derived table; ON placement still holds for INNER and LEFT joins.
 
 ## Decision
 
