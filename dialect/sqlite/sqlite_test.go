@@ -234,9 +234,10 @@ func TestRenderDecimalComparedWithExpression(t *testing.T) {
 	sql, args, err := dialect.Render(
 		Dialect,
 		selectWhere(qb.Compare{
-			Left:  qb.Func{Name: "SUM", Args: []qb.Expr{price}},
-			Op:    qb.OpGt,
-			Right: qb.Param{Value: ten},
+			Left:    qb.Func{Name: "SUM", Args: []qb.Expr{price}},
+			Op:      qb.OpGt,
+			Right:   qb.Param{Value: ten},
+			Decimal: true,
 		}),
 	)
 	if err != nil {
@@ -252,7 +253,12 @@ func TestRenderDecimalComparedWithExpression(t *testing.T) {
 
 	sql, _, err = dialect.Render(
 		Dialect,
-		selectWhere(qb.Compare{Left: price, Op: qb.OpGt, Right: qb.Param{Value: ten}}),
+		selectWhere(qb.Compare{
+			Left:    price,
+			Op:      qb.OpGt,
+			Right:   qb.Param{Value: ten},
+			Decimal: true,
+		}),
 	)
 	if err != nil {
 		t.Fatal(err)

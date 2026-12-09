@@ -30,17 +30,33 @@ func TestConformanceDecimalComparedWithExpression(t *testing.T) {
 
 		five, six := 5, 6
 		require.NoError(t, db.Tickets.Insert(ctx,
-			&Ticket{ID: 1, Votes: &five, Ref: uuid.New(), Amount: decimal.NewFromInt(15)},
-			&Ticket{ID: 2, Votes: &five, Ref: uuid.New(), Amount: decimal.NewFromInt(15)},
-			&Ticket{ID: 3, Votes: &six, Ref: uuid.New(), Amount: decimal.NewFromInt(30)},
+			&Ticket{
+				ID:     1,
+				Votes:  &five,
+				Ref:    uuid.New(),
+				Amount: decimal.NewFromInt(15),
+			},
+			&Ticket{
+				ID:     2,
+				Votes:  &five,
+				Ref:    uuid.New(),
+				Amount: decimal.NewFromInt(15),
+			},
+			&Ticket{
+				ID:     3,
+				Votes:  &six,
+				Ref:    uuid.New(),
+				Amount: decimal.NewFromInt(30),
+			},
 		))
+
 		require.NoError(t, db.TicketNotes.Insert(ctx,
 			&TicketNote{ID: 1, TicketID: 1, Cost: decimal.NewFromInt(15)},
 			&TicketNote{ID: 2, TicketID: 1, Cost: decimal.NewFromInt(15)},
 			&TicketNote{ID: 3, TicketID: 3, Cost: decimal.NewFromInt(30)},
 		))
 
-		ten, twenty, thirty := decimal.NewFromInt(10), decimal.NewFromInt(20), decimal.NewFromInt(30)
+		ten, forty, thirty := decimal.NewFromInt(10), decimal.NewFromInt(40), decimal.NewFromInt(30)
 
 		t.Run("having a sum", func(t *testing.T) {
 			got, err := ant.Project[voteTotal](
@@ -62,9 +78,9 @@ func TestConformanceDecimalComparedWithExpression(t *testing.T) {
 
 		t.Run("arithmetic", func(t *testing.T) {
 			two := decimal.NewFromInt(2)
-			got, err := db.Tickets.Where(ant.Col(&Tickets.Amount).Times(two).Gt(twenty)).All(ctx)
+			got, err := db.Tickets.Where(ant.Col(&Tickets.Amount).Times(two).Gt(forty)).All(ctx)
 			require.NoError(t, err)
-			require.Equal(t, []int64{1, 2, 3}, rowIDs(got, ticketID))
+			require.Equal(t, []int64{3}, rowIDs(got, ticketID))
 		})
 
 		t.Run("a related aggregate", func(t *testing.T) {
