@@ -762,6 +762,31 @@ func (r *renderer) binary(e qb.Binary) {
 	r.write(")")
 }
 
+// decimalParam reports whether x is a bound shopspring decimal, whose driver
+// Value is a string. Named by package path, as the DDL writers name it, so the
+// dependency stays optional.
+func decimalParam(x qb.Expr) bool {
+	p, ok := qb.ParamOf(x)
+	if !ok {
+		return false
+	}
+
+	v := p.Value
+	if secret, ok := v.(qb.Secret); ok {
+		v = secret.V
+	}
+
+	t := reflect.TypeOf(v)
+	if t == nil {
+		return false
+	}
+	if t.Kind() == reflect.Pointer {
+		t = t.Elem()
+	}
+
+	return t.PkgPath() == "github.com/shopspring/decimal" && t.Name() == "Decimal"
+}
+
 // operand writes one side of e, a bound integer cast where CastIntegers asks.
 func (r *renderer) operand(e qb.Binary, x qb.Expr) {
 	p, ok := qb.ParamOf(x)
@@ -1884,7 +1909,16 @@ func (r *renderer) cond(c qb.Cond) {
 
 		r.expr(c.Left)
 		r.write(operators[c.Op])
-		r.expr(c.Right)
+		// A decimal bound beside a plain column compares through the column's
+		// affinity; beside an expression it needs the cast (#384).
+		_, leftIsColumn := c.Left.(qb.Column)
+		if r.s.CastNumeric && !leftIsColumn && decimalParam(c.Right) {
+			r.write("CAST(")
+			r.expr(c.Right)
+			r.write(" AS NUMERIC)")
+		} else {
+			r.expr(c.Right)
+		}
 	case qb.In:
 		r.in(c)
 	case qb.Between:
