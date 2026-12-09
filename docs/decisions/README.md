@@ -134,7 +134,7 @@ On 2026-11-20 the decisions moved from one file, `docs/DECISIONS.md`, to a file 
 | [35](035-typed-expressions.md) | Typed expressions | active | `Expr` `IntoExpr` `Project` `aggregate` `typed-expression` |
 | [36](036-derived-tables-keep-the-models-name.md) | Derived tables keep the model's name | amended by [88](088-sql-server-recurses-with-union-all-and-a-path-of-keys.md) | `From` `FromCTE` `FromRaw` `Union` `Recursive` `derived-table` `CTE` |
 | [37](037-references-to-outer-queries.md) | References to outer queries | active | `subquery` `outer-reference` `probes` `terminal-call` `Where` |
-| [39](039-global-filters-are-lazy.md) | Global filters are lazy | active | `global-filter` `qb.Lazy` `tenant` `Find` `identity-map` `join-on` |
+| [39](039-global-filters-are-lazy.md) | Global filters are lazy | amended by  | `global-filter` `qb.Lazy` `tenant` `Find` `identity-map` `join-on` |
 | [81](081-a-set-operations-members-keep-their-own-paging.md) | A set operation's members keep their own paging | active | `Union` `set-operations` `derived-table` `limit` `offset` `Chunk` `ChunkByKey` `Page` `After` `ErrCursor` |
 | [112](112-a-locking-read-puts-the-row-into-the-tracked-instance.md) | A locking read puts the row into the tracked instance | active | `ForUpdate` `ForShare` `Reload` `identity-map` `refreshLocked` `ConcurrencyError` |
 | [136](136-an-outer-joins-side-reads-what-only-the-driver-converts.md) | An outer join's side reads what only the driver converts | active | `IncludeJoined` `LeftJoin` `Select` `nullableColumn` `netip` `arrays` `Scanner` |
