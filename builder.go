@@ -446,6 +446,7 @@ func (b *builder) statement(columns []qb.Selected) *qb.Select {
 	// root's filters move out of WHERE into a derived root the same way.
 	wide := false
 	joins := slices.Clone(b.joins)
+
 	for i := range joins {
 		if kind := joins[i].Kind; kind == qb.RightJoin || kind == qb.FullJoin {
 			wide = true
