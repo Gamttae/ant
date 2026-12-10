@@ -731,9 +731,15 @@ func isDecimal(t reflect.Type) bool {
 
 	// A named type defined over Decimal (type Money decimal.Decimal) has the
 	// same two fields, whatever its package: a value and an exponent.
-	if t.NumField() == 2 && t.Field(0).Name == "value" && t.Field(0).Type == reflect.TypeFor[*big.Int]() &&
-		t.Field(1).Name == "exp" && t.Field(1).Type.Kind() == reflect.Int32 {
-		return true
+	if t.NumField() == 2 {
+		value := t.Field(0)
+		exp := t.Field(1)
+
+		if value.Name == "value" && value.Type == reflect.TypeFor[*big.Int]() &&
+			exp.Name == "exp" &&
+			exp.Type.Kind() == reflect.Int32 {
+			return true
+		}
 	}
 
 	for i := range t.NumField() {

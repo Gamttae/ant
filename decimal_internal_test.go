@@ -65,6 +65,7 @@ func TestDecimalCompareCastsWrappers(t *testing.T) {
 		t.Helper()
 
 		items := &qb.TableRef{Name: "items"}
+
 		sql, _, err := dialect.Render(sqlite.Dialect, &qb.Select{
 			Columns: []qb.Selected{{Value: qb.Column{Table: items, Name: "price"}}},
 			From:    qb.Source{Table: items},
@@ -88,8 +89,14 @@ func TestDecimalCompareCastsWrappers(t *testing.T) {
 		cond Cond
 		want string
 	}{
-		"NullDecimal":       {SQL[decimal.NullDecimal]("SUM(x)").Gt(null), `SUM(x) > CAST(? AS NUMERIC)`},
-		"sql.Null":          {SQL[sql.Null[decimal.Decimal]]("SUM(x)").Lt(generic), `SUM(x) < CAST(? AS NUMERIC)`},
+		"NullDecimal": {
+			SQL[decimal.NullDecimal]("SUM(x)").Gt(null),
+			`SUM(x) > CAST(? AS NUMERIC)`,
+		},
+		"sql.Null": {
+			SQL[sql.Null[decimal.Decimal]]("SUM(x)").Lt(generic),
+			`SUM(x) < CAST(? AS NUMERIC)`,
+		},
 		"embedded":          {SQL[money]("SUM(x)").Gte(wrapped), `SUM(x) >= CAST(? AS NUMERIC)`},
 		"named over":        {SQL[over]("SUM(x)").Gt(named), `SUM(x) > CAST(? AS NUMERIC)`},
 		"Eq":                {SQL[money]("SUM(x)").Eq(wrapped), `SUM(x) = CAST(? AS NUMERIC)`},

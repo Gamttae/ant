@@ -243,10 +243,12 @@ func TestRenderDecimalComparedWithExpression(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+
 	want := `SELECT "items"."price" FROM "items" WHERE SUM("items"."price") > CAST(? AS NUMERIC)`
 	if sql != want {
 		t.Fatalf("got %s, want %s", sql, want)
 	}
+
 	if len(args) != 1 || !args[0].(decimal.Decimal).Equal(ten) {
 		t.Fatalf("args %v must hold the decimal", args)
 	}
@@ -263,6 +265,7 @@ func TestRenderDecimalComparedWithExpression(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+
 	want = `SELECT "items"."price" FROM "items" WHERE "items"."price" > ?`
 	if sql != want {
 		t.Fatalf("got %s, want %s", sql, want)
